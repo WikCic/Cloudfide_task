@@ -1,0 +1,31 @@
+import pandas as pd
+
+from pipeline import run
+
+RAW = """Order ID,Region,Product,Quantity ,Unit Price,Discount,Order Date
+SO-10001,North,Mouse,2,29.50,,2026-01-02
+SO-10001,North,Mouse,2,29.50,,2026-01-02
+SO-10002, south ,Headset,2,"119,00",10.00,2026-01-03
+SO-10003,north,Mouse,1,,,2026-01-03
+Order ID,Region,Product,Quantity ,Unit Price,Discount,Order Date
+SO-10004,East,Keyboard,-1,89.00,,2026-01-04
+SO-10005,West,Mouse,1 000,29.50,,2026-01-05
+TOTAL,,,1004,500.00,,
+"""
+
+
+def test_pipeline_end_to_end(tmp_path):
+    src = tmp_path / "sales.csv"
+    dst = tmp_path / "revenue_by_region.csv"
+    src.write_text(RAW)
+
+    run(src, dst)
+
+    result = pd.read_csv(dst)
+    assert list(result.columns) == ["region", "revenue"]
+    assert result.set_index("region")["revenue"].to_dict() == {
+        "East": -89.0,
+        "North": 88.5,
+        "South": 228.0,
+        "West": 29500.0,
+    }
