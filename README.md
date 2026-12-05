@@ -38,6 +38,7 @@ If `role` or any column label is invalid, an empty DataFrame is returned.
 - Only `new_column` and the columns used in `role` are validated. Other column labels in `df` are ignored.
 - If `new_column` already exists in `df`, it is overwritten in the returned copy. The input DataFrame is never modified.
 - The example in the task shows `price_total`, but the call uses `total`. I treated this as a typo and use the name passed in `new_column`.
+- A role may also be a single column name (e.g. `quantity`), in which case that column is copied under the new name.
 - Rows whose order ID does not look like `SO-<digits>` (the repeated header and the `TOTAL` row) are not orders and are removed.
 - Only fully identical rows are treated as duplicates. No order ID appears twice with different data.
 - Negative quantities are treated as returns and kept, so they reduce the revenue of their region.

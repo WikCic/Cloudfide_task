@@ -6,12 +6,13 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Środowisko wirtualne
+# Virtual environment
 .venv/
 venv/
 
 # Jupyter
 .ipynb_checkpoints/
+explore.ipynb
 
 # IDE
 .vscode/

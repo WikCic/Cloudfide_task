@@ -29,3 +29,13 @@ def test_pipeline_end_to_end(tmp_path):
         "South": 228.0,
         "West": 29500.0,
     }
+    
+def test_real_file(tmp_path):
+    dst = tmp_path / "out.csv"
+    run("sales.csv", dst)
+
+    result = pd.read_csv(dst).set_index("region")["revenue"]
+    assert list(result.index) == ["Central", "East", "North", "South", "West"]
+    assert round(result.sum(), 2) == 2570247.03
+    assert round(result["North"], 2) == 665897.52
+    
