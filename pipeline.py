@@ -27,9 +27,20 @@ def run(src="sales.csv", dst="revenue_by_region.csv"):
     print("prices with comma:", (price != df["unit_price"]).sum())
     price = pd.to_numeric(price.where(price != ""))
 
+    # Check that every product has only one known unit price.
+    prices_per_product = price.groupby(df["product"]).nunique()
+
+    if (prices_per_product > 1).any():
+        raise ValueError("Some products have multiple different unit prices")
+
     price_of_product = price.groupby(df["product"]).first()
+
     print("missing prices filled:", price.isna().sum())
+
     df = df.assign(unit_price=price.fillna(df["product"].map(price_of_product)))
+
+    if df["unit_price"].isna().any():
+        raise ValueError("Some unit prices are missing and cannot be inferred")
 
     print("empty discounts:", (df["discount"] == "").sum())
     df = df.assign(discount=pd.to_numeric(df["discount"].replace("", "0")))
@@ -37,10 +48,12 @@ def run(src="sales.csv", dst="revenue_by_region.csv"):
     print("negative quantities (kept):", (df["quantity"] < 0).sum())
 
     df = add_virtual_column(df, "quantity * unit_price - discount", "revenue")
+
     if df.empty:
         raise ValueError("could not compute revenue")
 
     result = df.groupby("region", as_index=False)["revenue"].sum().round(2)
+
     result.to_csv(dst, index=False)
     print(result)
 
